@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><title>课程统计 - 成绩管理系统</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+.topbar { background:linear-gradient(135deg,#1a237e,#283593); color:#fff; padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+.topbar a { color:#90caf9; text-decoration:none; }
+.main { padding:24px; max-width:1000px; margin:0 auto; }
+.page-title { font-size:20px; color:#1a237e; margin-bottom:20px; }
+.card { background:#fff; border-radius:10px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.btn { padding:6px 16px; border-radius:6px; border:none; cursor:pointer; font-size:13px; }
+.btn-primary { background:#1a237e; color:#fff; }
+.chart-box { height:300px; }
+.stats-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:16px; }
+.stat-item { text-align:center; padding:12px; background:#f5f5f5; border-radius:8px; }
+.stat-item .num { font-size:22px; font-weight:bold; color:#1a237e; }
+.stat-item .label { font-size:12px; color:#666; margin-top:4px; }
+</style>
+</head>
+<body>
+<div class="topbar"><div style="font-size:18px;font-weight:bold;">📚 课程统计</div><div><a href="/teacher/dashboard">← 返回</a> | <a href="/logout">退出</a></div></div>
+<div class="main">
+<div class="page-title">📊 课程成绩统计</div>
+<div class="card">
+<form style="display:flex;gap:12px;align-items:center;">
+<select id="courseSelect" style="padding:8px;border:1px solid #e0e0e0;border-radius:6px;">
+<option value="">选择课程</option>
+<option th:each="t : ${teachings}" th:value="${t.courseId}+'|'+${t.semester}" th:text="${t.courseName+' ('+t.semester+')'}"></option>
+</select>
+<button type="button" class="btn btn-primary" onclick="loadStats()">查询</button>
+</form>
+</div>
+<div id="statsArea" style="display:none;">
+<div class="card"><div class="stats-grid" id="statsGrid"></div></div>
+<div class="card"><div class="chart-box" id="chartDist"></div></div>
+</div>
+</div>
+<script>
+var chart = echarts.init(document.getElementById('chartDist'));
+function loadStats(){
+var val = document.getElementById('courseSelect').value;
+if(!val) return;
+var parts = val.split('|');
+fetch('/teacher/stats/course-data?courseId='+parts[0]+'&semester='+parts[1]).then(r=>r.json()).then(d=>{
+if(d.code!==200) return;
+var s = d.data;
+document.getElementById('statsArea').style.display='block';
+document.getElementById('statsGrid').innerHTML=
+'<div class="stat-item"><div class="num">'+s.count+'</div><div class="label">总人数</div></div>'+
+'<div class="stat-item"><div class="num">'+s.avg+'</div><div class="label">平均分</div></div>'+
+'<div class="stat-item"><div class="num">'+s.max+'</div><div class="label">最高分</div></div>'+
+'<div class="stat-item"><div class="num">'+s.min+'</div><div class="label">最低分</div></div>'+
+'<div class="stat-item"><div class="num">'+s.passRate+'%</div><div class="label">及格率</div></div>';
+chart.setOption({
+tooltip:{trigger:'axis'},
+xAxis:{type:'category',data:['优秀','良好','中等','及格','不及格']},
+yAxis:{type:'value'},
+series:[{type:'bar',barMaxWidth:40,
+data:[
+{value:s.excellent,itemStyle:{color:'#1b5e20'}},
+{value:s.good,itemStyle:{color:'#2e7d32'}},
+{value:s.medium,itemStyle:{color:'#f9a825'}},
+{value:s.pass,itemStyle:{color:'#ef6c00'}},
+{value:s.fail,itemStyle:{color:'#c62828'}}
+]}],
+grid:{left:50,right:20,bottom:30,top:20}
+});
+});
+}
+</script>
+</body></html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><title>学业预警 - 成绩管理系统</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link th:href="@{/css/style.css}" rel="stylesheet">
+<style>
+.topbar { background:linear-gradient(135deg,#1a237e,#283593); color:#fff; padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+.topbar a { color:#90caf9; text-decoration:none; }
+.main { padding:24px; max-width:900px; margin:0 auto; }
+.page-title { font-size:20px; color:#1a237e; margin-bottom:20px; }
+.card { background:#fff; border-radius:10px; padding:20px; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.badge { padding:2px 8px; border-radius:10px; font-size:11px; }
+.badge-warning { background:#fff3e0; color:#ef6c00; }
+.badge-danger { background:#ffebee; color:#c62828; }
+</style>
+</head>
+<body>
+<div class="topbar"><div style="font-size:18px;font-weight:bold;">📚 学业预警</div><div><a href="/admin/dashboard">← 返回</a> | <a href="/logout">退出</a></div></div>
+<div class="main">
+<div class="page-title">⚠️ 学业预警列表</div>
+<div class="card">
+<table>
+<tr><th>学号</th><th>姓名</th><th>班级</th><th>不及格课程数</th><th>预警等级</th></tr>
+<tr th:each="w : ${warnings}">
+<td th:text="${w.studentId}"></td><td th:text="${w.studentName}"></td><td th:text="${w.className}"></td>
+<td th:text="${w.failedCount}"></td>
+<td><span class="badge" th:classappend="${w.level=='严重'?'badge-danger':'badge-warning'}" th:text="${w.level}"></span></td>
+</tr>
+<tr th:if="${#lists.isEmpty(warnings)}"><td colspan="5" style="text-align:center;color:#999;">暂无预警数据</td></tr>
+</table>
+</div>
+</div>
+</body></html>

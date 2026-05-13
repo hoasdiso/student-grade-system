@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><title>教学任务 - 成绩管理系统</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link th:href="@{/css/style.css}" rel="stylesheet">
+<style>
+.topbar { background:linear-gradient(135deg,#1a237e,#283593); color:#fff; padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+.topbar a { color:#90caf9; text-decoration:none; }
+.main { padding:24px; max-width:1000px; margin:0 auto; }
+.page-title { font-size:20px; color:#1a237e; margin-bottom:20px; }
+.card { background:#fff; border-radius:10px; padding:20px; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.btn { padding:6px 16px; border-radius:6px; border:none; cursor:pointer; font-size:13px; }
+.btn-primary { background:#1a237e; color:#fff; }
+.btn-success { background:#2e7d32; color:#fff; }
+.badge { padding:2px 8px; border-radius:10px; font-size:11px; }
+.badge-success { background:#e8f5e9; color:#2e7d32; }
+.badge-warning { background:#fff3e0; color:#ef6c00; }
+</style>
+</head>
+<body>
+<div class="topbar"><div style="font-size:18px;font-weight:bold;">📚 教学任务</div><div><a href="/teacher/dashboard">← 返回</a> | <a href="/logout">退出</a></div></div>
+<div class="main">
+<div class="page-title">📋 我的教学任务</div>
+<div class="card">
+<table>
+<tr><th>课程</th><th>班级</th><th>学期</th><th>上课时间</th><th>教室</th><th>状态</th><th>操作</th></tr>
+<tr th:each="t : ${teachings}">
+<td th:text="${t.courseName}"></td><td th:text="${t.className}"></td><td th:text="${t.semester}"></td>
+<td th:text="${t.classTime}"></td><td th:text="${t.classroom}"></td>
+<td><span class="badge" th:classappend="${t.status=='已确认'?'badge-success':'badge-warning'}" th:text="${t.status}"></span></td>
+<td>
+<button th:if="${t.status!='已确认'}" class="btn btn-success" style="padding:4px 10px;font-size:12px;" onclick="confirm(${t.teachingId})">确认</button>
+<a th:href="@{/teacher/grade/entry(teachingId=${t.teachingId})}" class="btn btn-primary" style="padding:4px 10px;font-size:12px;">录入成绩</a>
+</td></tr>
+</table>
+</div>
+</div>
+<script>
+function confirm(id){fetch('/teacher/teaching/confirm',{method:'POST',body:new URLSearchParams({teachingId:id})}).then(r=>r.json()).then(d=>{alert(d.message);location.reload();});}
+</script>
+</body></html>

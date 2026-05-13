@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>管理员控制台 - 成绩管理系统</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', sans-serif; background: #f0f2f5; }
+
+        .topbar {
+            background: linear-gradient(135deg, #1a237e, #283593);
+            color: #fff;
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .topbar .logo { font-size: 18px; font-weight: bold; }
+        .topbar .user-info { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+        .topbar a { color: #90caf9; text-decoration: none; }
+        .topbar a:hover { text-decoration: underline; }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 56px;
+            width: 200px;
+            bottom: 0;
+            background: #fff;
+            border-right: 1px solid #e0e0e0;
+            padding-top: 8px;
+            overflow-y: auto;
+        }
+        .sidebar .nav-item {
+            display: block;
+            padding: 12px 24px;
+            color: #333;
+            text-decoration: none;
+            font-size: 14px;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        .sidebar .nav-item:hover {
+            background: #e8eaf6;
+            border-left-color: #1a237e;
+            color: #1a237e;
+        }
+        .sidebar .nav-item.active {
+            background: #e8eaf6;
+            border-left-color: #1a237e;
+            color: #1a237e;
+            font-weight: bold;
+        }
+        .sidebar .nav-section {
+            padding: 8px 24px 4px;
+            font-size: 11px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .main-content {
+            margin-left: 200px;
+            margin-top: 56px;
+            padding: 24px;
+            min-height: calc(100vh - 56px);
+        }
+
+        .page-title { font-size: 20px; color: #1a237e; margin-bottom: 20px; }
+
+        .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .card .card-label { font-size: 13px; color: #666; margin-bottom: 8px; }
+        .card .card-value { font-size: 28px; font-weight: bold; color: #1a237e; }
+        .card .card-sub { font-size: 12px; color: #999; margin-top: 4px; }
+
+        .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .chart-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .chart-card.full { grid-column: 1 / -1; }
+        .chart-card .chart-title { font-size: 15px; font-weight: bold; color: #333; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #e8eaf6; }
+        .chart-box { width: 100%; height: 300px; }
+
+        .quick-links { margin-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .quick-link {
+            background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); cursor: pointer; transition: transform 0.2s; text-align: center; text-decoration: none; color: #333; display: block;
+        }
+        .quick-link:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+        .quick-link .icon { font-size: 32px; margin-bottom: 8px; }
+        .quick-link .name { font-size: 14px; font-weight: bold; }
+        .quick-link .desc { font-size: 12px; color: #999; margin-top: 4px; }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; }
+            .cards { grid-template-columns: 1fr 1fr; }
+            .charts { grid-template-columns: 1fr; }
+            .quick-links { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="logo">📚 攀枝花学院 · 成绩管理系统（管理员）</div>
+    <div class="user-info">
+        <span>[[${username}]]</span>
+        <a href="/logout">退出登录</a>
+    </div>
+</div>
+
+<div class="sidebar">
+    <div class="nav-section">管理中心</div>
+    <a href="/admin/dashboard" class="nav-item active">📊 控制台</a>
+    <a href="/admin/user/list" class="nav-item">👥 用户管理</a>
+    <a href="/admin/course/list" class="nav-item">📚 课程管理</a>
+    <a href="/admin/class/list" class="nav-item">🏫 班级管理</a>
+
+    <div class="nav-section">成绩管理</div>
+    <a href="/admin/grade/audit" class="nav-item">✅ 成绩审核</a>
+    <a href="/admin/grade/query" class="nav-item">🔍 成绩查询</a>
+    <a href="/admin/stats/dashboard" class="nav-item">📈 统计报表</a>
+
+    <div class="nav-section">归档与异动</div>
+    <a href="/admin/archive/list" class="nav-item">📦 成绩归档</a>
+    <a href="/admin/grade/change-approve" class="nav-item">🔄 成绩异动</a>
+
+    <div class="nav-section">其他管理</div>
+    <a href="/admin/graduation/list" class="nav-item">🎓 毕业审核</a>
+    <a href="/admin/warning/list" class="nav-item">⚠️ 学业预警</a>
+</div>
+
+<div class="main-content">
+    <div class="page-title">控制台概览</div>
+
+    <div class="cards">
+        <div class="card">
+            <div class="card-label">总学生数</div>
+            <div class="card-value">5</div>
+            <div class="card-sub">2 个班级</div>
+        </div>
+        <div class="card">
+            <div class="card-label">总教师数</div>
+            <div class="card-value">3</div>
+            <div class="card-sub">2 个院系</div>
+        </div>
+        <div class="card">
+            <div class="card-label">总课程数</div>
+            <div class="card-value">5</div>
+            <div class="card-sub">含专业课和公共课</div>
+        </div>
+        <div class="card">
+            <div class="card-label">待审核成绩</div>
+            <div class="card-value" style="color:#e65100;">0</div>
+            <div class="card-sub">待处理事项</div>
+        </div>
+    </div>
+
+    <div class="quick-links">
+        <a href="/admin/user/list" class="quick-link">
+            <div class="icon">👥</div>
+            <div class="name">用户管理</div>
+            <div class="desc">管理教师和学生账号</div>
+        </a>
+        <a href="/admin/grade/audit" class="quick-link">
+            <div class="icon">✅</div>
+            <div class="name">成绩审核</div>
+            <div class="desc">审核教师提交的成绩</div>
+        </a>
+        <a href="/admin/stats/dashboard" class="quick-link">
+            <div class="icon">📈</div>
+            <div class="name">统计报表</div>
+            <div class="desc">查看成绩统计数据</div>
+        </a>
+        <a href="/admin/grade/query" class="quick-link">
+            <div class="icon">🔍</div>
+            <div class="name">成绩查询</div>
+            <div class="desc">多维查询成绩数据</div>
+        </a>
+        <a href="/admin/archive/list" class="quick-link">
+            <div class="icon">📦</div>
+            <div class="name">成绩归档</div>
+            <div class="desc">归档学期成绩</div>
+        </a>
+        <a href="/admin/graduation/list" class="quick-link">
+            <div class="icon">🎓</div>
+            <div class="name">毕业审核</div>
+            <div class="desc">毕业生成绩审核</div>
+        </a>
+    </div>
+
+    <div class="charts" style="margin-top:20px;">
+        <div class="chart-card full">
+            <div class="chart-title">成绩等级分布（示例数据）</div>
+            <div class="chart-box" id="chartGradeDist"></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">课程平均分对比</div>
+            <div class="chart-box" id="chartCourseAvg"></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">分数段分布</div>
+            <div class="chart-box" id="chartScoreRange"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 成绩等级分布饼图
+    var chart1 = echarts.init(document.getElementById('chartGradeDist'));
+    chart1.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'item', formatter: '{b}: {c}人 ({d}%)' },
+        legend: { bottom: 0 },
+        series: [{
+            type: 'pie', radius: ['40%', '65%'],
+            data: [
+                { name: '优秀', value: 2, itemStyle: { color: '#1b5e20' } },
+                { name: '良好', value: 3, itemStyle: { color: '#2e7d32' } },
+                { name: '中等', value: 1, itemStyle: { color: '#f9a825' } },
+                { name: '及格', value: 1, itemStyle: { color: '#ef6c00' } },
+                { name: '不及格', value: 1, itemStyle: { color: '#c62828' } }
+            ],
+            label: { formatter: '{b}\n{d}%' }
+        }]
+    });
+
+    // 课程平均分柱状图
+    var chart2 = echarts.init(document.getElementById('chartCourseAvg'));
+    chart2.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'axis' },
+        xAxis: { type: 'category', data: ['Java程序设计', '数据库原理', '数据结构', '高等数学', '大学英语'] },
+        yAxis: { type: 'value', min: 0, max: 100, axisLabel: { formatter: '{value}分' } },
+        series: [{ type: 'bar', barMaxWidth: 40, data: [
+            { value: 81.2, itemStyle: { color: '#1a237e' } },
+            { value: 84.1, itemStyle: { color: '#283593' } },
+            { value: 0, itemStyle: { color: '#5c6bc0' } },
+            { value: 73.1, itemStyle: { color: '#7986cb' } },
+            { value: 0, itemStyle: { color: '#9fa8da' } }
+        ]}],
+        grid: { left: 50, right: 20, bottom: 40, top: 20 }
+    });
+
+    // 分数段分布
+    var chart3 = echarts.init(document.getElementById('chartScoreRange'));
+    chart3.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'axis' },
+        xAxis: { type: 'category', data: ['90-100', '80-89', '70-79', '60-69', '0-59'] },
+        yAxis: { type: 'value' },
+        series: [{
+            type: 'bar', barMaxWidth: 40,
+            data: [
+                { value: 2, itemStyle: { color: '#1b5e20' } },
+                { value: 3, itemStyle: { color: '#2e7d32' } },
+                { value: 1, itemStyle: { color: '#f9a825' } },
+                { value: 1, itemStyle: { color: '#ef6c00' } },
+                { value: 1, itemStyle: { color: '#c62828' } }
+            ]
+        }],
+        grid: { left: 50, right: 20, bottom: 40, top: 20 }
+    });
+</script>
+</body>
+</html>

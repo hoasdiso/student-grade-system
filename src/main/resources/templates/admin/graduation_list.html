@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><title>毕业审核 - 成绩管理系统</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link th:href="@{/css/style.css}" rel="stylesheet">
+<style>
+.topbar { background:linear-gradient(135deg,#1a237e,#283593); color:#fff; padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+.topbar a { color:#90caf9; text-decoration:none; }
+.main { padding:24px; max-width:1000px; margin:0 auto; }
+.page-title { font-size:20px; color:#1a237e; margin-bottom:20px; }
+.card { background:#fff; border-radius:10px; padding:20px; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.btn { padding:6px 16px; border-radius:6px; border:none; cursor:pointer; font-size:13px; }
+.btn-primary { background:#1a237e; color:#fff; }
+.badge { padding:2px 8px; border-radius:10px; font-size:11px; }
+.badge-success { background:#e8f5e9; color:#2e7d32; }
+.badge-danger { background:#ffebee; color:#c62828; }
+.result-box { background:#f5f5f5; border-radius:8px; padding:12px; margin-top:8px; display:none; }
+</style>
+</head>
+<body>
+<div class="topbar"><div style="font-size:18px;font-weight:bold;">📚 毕业审核</div><div><a href="/admin/dashboard">← 返回</a> | <a href="/logout">退出</a></div></div>
+<div class="main">
+<div class="page-title">🎓 毕业生成绩审核</div>
+<div class="card">
+<h3>学生列表</h3>
+<table>
+<tr><th>学号</th><th>姓名</th><th>班级</th><th>专业</th><th>操作</th></tr>
+<tr th:each="s : ${students}">
+<td th:text="${s.studentId}"></td><td th:text="${s.studentName}"></td>
+<td th:text="${s.className}"></td><td th:text="${s.major}"></td>
+<td><button class="btn btn-primary" style="padding:4px 10px;font-size:12px;" onclick="check('${s.studentId}')">开始审核</button></td>
+</tr>
+</table>
+</div>
+<div id="resultBox" class="result-box"></div>
+</div>
+<script>
+function check(sid){
+var btn=event.target; btn.textContent='审核中...';
+fetch('/admin/graduation/check',{method:'POST',body:new URLSearchParams({studentId: sid})}).then(r=>r.json()).then(d=>{
+btn.textContent='开始审核';
+if(d.code===200){
+var r=d.data;
+document.getElementById('resultBox').style.display='block';
+document.getElementById('resultBox').innerHTML=
+'<b>审核结果</b><br>'+
+'已修学分: '+r.totalCredits+' / '+r.requiredCredits+'<br>'+
+'绩点: '+r.gpa+' (要求≥'+r.minGpa+')<br>'+
+'核心课程达标: '+(r.coreCoursesPass?'是':'否')+'<br>'+
+'未通过课程: '+(r.failedCourses||'无')+'<br>'+
+'<span style="font-size:18px;font-weight:bold;color:'+(r.isQualified?'green':'red')+'">'+(r.isQualified?'合格':'不合格')+'</span>';
+}else alert(d.message);
+});
+}
+</script>
+</body></html>

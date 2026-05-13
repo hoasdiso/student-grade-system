@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>学生中心 - 成绩管理系统</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', sans-serif; background: #f0f2f5; }
+
+        .topbar {
+            background: linear-gradient(135deg, #1a237e, #283593);
+            color: #fff;
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .topbar .logo { font-size: 18px; font-weight: bold; }
+        .topbar .user-info { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+        .topbar a { color: #90caf9; text-decoration: none; }
+
+        .main-content { padding: 24px; max-width: 1000px; margin: 0 auto; }
+        .page-title { font-size: 20px; color: #1a237e; margin-bottom: 20px; }
+
+        .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+        .card {
+            background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .card .card-label { font-size: 13px; color: #666; margin-bottom: 8px; }
+        .card .card-value { font-size: 26px; font-weight: bold; color: #1a237e; }
+        .card .card-sub { font-size: 12px; color: #999; margin-top: 4px; }
+
+        .charts { margin-bottom: 24px; }
+        .chart-card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .chart-box { width: 100%; height: 260px; }
+
+        .quick-links { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .quick-link {
+            background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            cursor: pointer; transition: transform 0.2s; text-align: center; text-decoration: none; color: #333; display: block;
+        }
+        .quick-link:hover { transform: translateY(-2px); }
+        .quick-link .icon { font-size: 32px; margin-bottom: 8px; }
+        .quick-link .name { font-size: 14px; font-weight: bold; }
+
+        @media (max-width: 768px) {
+            .cards, .quick-links { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="logo">📚 攀枝花学院 · 成绩查询系统</div>
+    <div class="user-info">
+        <span>[[${username}]]</span>
+        <a href="/logout">退出登录</a>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="page-title">学生中心</div>
+
+    <div class="cards">
+        <div class="card">
+            <div class="card-label">已修课程</div>
+            <div class="card-value" id="courseCount">3</div>
+            <div class="card-sub">当前学期</div>
+        </div>
+        <div class="card">
+            <div class="card-label">平均分</div>
+            <div class="card-value" id="avgScore">82.9</div>
+            <div class="card-sub">所有课程平均分</div>
+        </div>
+        <div class="card">
+            <div class="card-label">总绩点</div>
+            <div class="card-value" id="gpa">3.2</div>
+            <div class="card-sub">学期绩点</div>
+        </div>
+    </div>
+
+    <div class="charts">
+        <div class="chart-card">
+            <div class="chart-title" style="font-weight:bold;margin-bottom:8px;">📊 各课程成绩雷达图</div>
+            <div class="chart-box" id="chartRadar"></div>
+        </div>
+    </div>
+
+    <div class="quick-links">
+        <a href="/student/grade/list" class="quick-link">
+            <div class="icon">📄</div>
+            <div class="name">成绩查询</div>
+            <div class="desc" style="font-size:12px;color:#999;margin-top:4px;">查看各课程详细成绩</div>
+        </a>
+        <a href="/student/grade/transcript" class="quick-link">
+            <div class="icon">🖨️</div>
+            <div class="name">成绩单打印</div>
+            <div class="desc" style="font-size:12px;color:#999;margin-top:4px;">打印正式成绩单</div>
+        </a>
+        <a href="/student/grade/change-request" class="quick-link">
+            <div class="icon">📝</div>
+            <div class="name">成绩复核</div>
+            <div class="desc" style="font-size:12px;color:#999;margin-top:4px;">提交成绩复核申请</div>
+        </a>
+        <a href="/student/notification/list" class="quick-link">
+            <div class="icon">🔔</div>
+            <div class="name">系统通知</div>
+            <div class="desc" style="font-size:12px;color:#999;margin-top:4px;">查看成绩发布和预警通知</div>
+        </a>
+    </div>
+</div>
+
+<script>
+    // 成绩雷达图（示例数据 - S001 张三）
+    var chart = echarts.init(document.getElementById('chartRadar'));
+    chart.setOption({
+        backgroundColor: 'transparent',
+        tooltip: {},
+        radar: {
+            indicator: [
+                { name: 'Java程序设计', max: 100 },
+                { name: '数据库原理', max: 100 },
+                { name: '数据结构', max: 100 },
+                { name: '高等数学', max: 100 },
+                { name: '大学英语', max: 100 }
+            ],
+            shape: 'circle',
+            splitArea: { areaStyle: { color: ['rgba(26,35,126,0.02)', 'rgba(26,35,126,0.04)'] } },
+            axisLine: { lineStyle: { color: 'rgba(26,35,126,0.2)' } }
+        },
+        series: [{
+            type: 'radar',
+            data: [{
+                value: [80.8, 88.8, 0, 79.2, 0],
+                name: '个人成绩',
+                areaStyle: { color: 'rgba(26,35,126,0.2)' },
+                lineStyle: { color: '#1a237e', width: 2 },
+                itemStyle: { color: '#1a237e' }
+            }]
+        }]
+    });
+</script>
+</body>
+</html>

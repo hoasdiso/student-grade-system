@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><title>成绩归档 - 成绩管理系统</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link th:href="@{/css/style.css}" rel="stylesheet">
+<style>
+.topbar { background:linear-gradient(135deg,#1a237e,#283593); color:#fff; padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+.topbar a { color:#90caf9; text-decoration:none; }
+.main { padding:24px; max-width:1000px; margin:0 auto; }
+.page-title { font-size:20px; color:#1a237e; margin-bottom:20px; }
+.card { background:#fff; border-radius:10px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.btn { padding:6px 16px; border-radius:6px; border:none; cursor:pointer; font-size:13px; }
+.btn-primary { background:#1a237e; color:#fff; }
+</style>
+</head>
+<body>
+<div class="topbar"><div style="font-size:18px;font-weight:bold;">📚 成绩归档</div><div><a href="/admin/dashboard">← 返回</a> | <a href="/logout">退出</a></div></div>
+<div class="main">
+<div class="page-title">📦 成绩归档管理</div>
+<div class="card">
+<h3>创建归档</h3>
+<form id="archiveForm" style="display:flex;gap:12px;align-items:center;margin-top:12px;">
+<select name="semester" id="semester" style="padding:8px;border:1px solid #e0e0e0;border-radius:6px;">
+<option value="2024-2025-1">2024-2025-1</option>
+</select>
+<button type="submit" class="btn btn-primary">执行归档</button>
+</form>
+</div>
+<div class="card">
+<h3>归档记录</h3>
+<table>
+<tr><th>归档名称</th><th>学期</th><th>学生数</th><th>课程数</th><th>操作人</th><th>归档时间</th></tr>
+<tr th:each="a : ${archives}">
+<td th:text="${a.archiveName}"></td><td th:text="${a.semester}"></td>
+<td th:text="${a.totalStudents}"></td><td th:text="${a.totalCourses}"></td>
+<td th:text="${a.operatorName}"></td><td th:text="${a.createTime}"></td>
+</tr>
+<tr th:if="${#lists.isEmpty(archives)}"><td colspan="6" style="text-align:center;color:#999;">暂无归档记录</td></tr>
+</table>
+</div>
+</div>
+<script>
+document.getElementById('archiveForm').onsubmit=function(e){e.preventDefault();
+var sem=document.getElementById('semester').value;
+fetch('/admin/archive/create',{method:'POST',body:new URLSearchParams({semester:sem})}).then(r=>r.json()).then(d=>{alert(d.message);if(d.code===200)location.reload();});};
+</script>
+</body></html>

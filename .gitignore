@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.pyo
+*.log
+target/
+*.class
+.idea/
+*.iml
+.DS_Store

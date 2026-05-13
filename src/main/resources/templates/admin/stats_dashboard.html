@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><title>统计报表 - 成绩管理系统</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+.topbar { background:linear-gradient(135deg,#1a237e,#283593); color:#fff; padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+.topbar a { color:#90caf9; text-decoration:none; }
+.main { padding:24px; max-width:1200px; margin:0 auto; }
+.page-title { font-size:20px; color:#1a237e; margin-bottom:20px; }
+.cards { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin-bottom:20px; }
+.card { background:#fff; border-radius:10px; padding:16px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.card .num { font-size:24px; font-weight:bold; }
+.card .label { font-size:12px; color:#666; margin-top:4px; }
+.charts { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.chart-card { background:#fff; border-radius:10px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.chart-card.full { grid-column:1/-1; }
+.chart-box { height:300px; }
+</style>
+</head>
+<body>
+<div class="topbar"><div style="font-size:18px;font-weight:bold;">📚 统计报表</div><div><a href="/admin/dashboard">← 返回</a> | <a href="/logout">退出</a></div></div>
+<div class="main">
+<div class="page-title">📈 成绩统计</div>
+<div class="cards" th:with="total=${excellent}+${good}+${medium}+${pass}+${fail}">
+<div class="card"><div class="num" th:text="${total}"></div><div class="label">总成绩数</div></div>
+<div class="card"><div class="num" th:text="${excellent}"></div><div class="label" style="color:#1b5e20;">优秀</div></div>
+<div class="card"><div class="num" th:text="${good}"></div><div class="label" style="color:#2e7d32;">良好</div></div>
+<div class="card"><div class="num" th:text="${medium}"></div><div class="label" style="color:#f9a825;">中等</div></div>
+<div class="card"><div class="num" th:text="${pass}"></div><div class="label" style="color:#ef6c00;">及格</div></div>
+<div class="card"><div class="num" th:text="${fail}"></div><div class="label" style="color:#c62828;">不及格</div></div>
+</div>
+<div class="charts">
+<div class="chart-card"><div class="chart-box" id="pieChart"></div></div>
+<div class="chart-card"><div class="chart-box" id="barChart"></div></div>
+</div>
+</div>
+<script>
+var pie = echarts.init(document.getElementById('pieChart'));
+pie.setOption({
+tooltip:{trigger:'item',formatter:'{b}: {c} ({d}%)'},
+series:[{type:'pie',radius:['35%','60%'],center:['50%','50%'],
+label:{fontSize:13},
+data:[
+{name:'优秀',value:[[${excellent}]],itemStyle:{color:'#1b5e20'}},
+{name:'良好',value:[[${good}]],itemStyle:{color:'#2e7d32'}},
+{name:'中等',value:[[${medium}]],itemStyle:{color:'#f9a825'}},
+{name:'及格',value:[[${pass}]],itemStyle:{color:'#ef6c00'}},
+{name:'不及格',value:[[${fail}]],itemStyle:{color:'#c62828'}}
+]}]
+});
+var bar = echarts.init(document.getElementById('barChart'));
+bar.setOption({
+tooltip:{trigger:'axis'},
+xAxis:{type:'category',data:['优秀','良好','中等','及格','不及格']},
+yAxis:{type:'value'},
+series:[{type:'bar',barMaxWidth:40,
+data:[
+{value:[[${excellent}]],itemStyle:{color:'#1b5e20'}},
+{value:[[${good}]],itemStyle:{color:'#2e7d32'}},
+{value:[[${medium}]],itemStyle:{color:'#f9a825'}},
+{value:[[${pass}]],itemStyle:{color:'#ef6c00'}},
+{value:[[${fail}]],itemStyle:{color:'#c62828'}}
+]}]
+});
+</script>
+</body></html>

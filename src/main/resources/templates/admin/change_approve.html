@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><title>成绩异动审批 - 成绩管理系统</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link th:href="@{/css/style.css}" rel="stylesheet">
+<style>
+.topbar { background:linear-gradient(135deg,#1a237e,#283593); color:#fff; padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+.topbar a { color:#90caf9; text-decoration:none; }
+.main { padding:24px; max-width:1000px; margin:0 auto; }
+.page-title { font-size:20px; color:#1a237e; margin-bottom:20px; }
+.card { background:#fff; border-radius:10px; padding:20px; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.btn { padding:6px 16px; border-radius:6px; border:none; cursor:pointer; font-size:13px; }
+.btn-success { background:#2e7d32; color:#fff; }
+.btn-danger { background:#c62828; color:#fff; }
+</style>
+</head>
+<body>
+<div class="topbar"><div style="font-size:18px;font-weight:bold;">📚 成绩异动审批</div><div><a href="/admin/dashboard">← 返回</a> | <a href="/logout">退出</a></div></div>
+<div class="main">
+<div class="page-title">🔄 成绩异动审批</div>
+<div class="card">
+<table>
+<tr><th>学生</th><th>课程</th><th>学期</th><th>申请类型</th><th>原因</th><th>状态</th><th>操作</th></tr>
+<tr th:each="r : ${requests}">
+<td th:text="${r.studentName}"></td><td th:text="${r.courseName}"></td><td th:text="${r.semester}"></td>
+<td th:text="${r.requestType}"></td><td th:text="${r.reason}"></td>
+<td><span class="badge badge-warning" th:text="${r.status}"></span></td>
+<td>
+<button class="btn btn-success" style="padding:4px 10px;font-size:12px;" onclick="approve(${r.requestId})">通过</button>
+<button class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="reject(${r.requestId})">驳回</button>
+</td></tr>
+<tr th:if="${#lists.isEmpty(requests)}"><td colspan="7" style="text-align:center;color:#999;">暂无待审批申请</td></tr>
+</table>
+</div>
+</div>
+<script>
+function approve(id){if(!confirm('确认通过？')) return;
+fetch('/admin/grade/change-approve-action',{method:'POST',body:new URLSearchParams({requestId:id,approved:'true'})}).then(r=>r.json()).then(d=>{alert(d.message);location.reload();});}
+function reject(id){if(!confirm('确认驳回？')) return;
+fetch('/admin/grade/change-approve-action',{method:'POST',body:new URLSearchParams({requestId:id,approved:'false'})}).then(r=>r.json()).then(d=>{alert(d.message);location.reload();});}
+</script>
+</body></html>

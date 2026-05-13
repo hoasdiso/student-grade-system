@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><title>成绩录入 - 成绩管理系统</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link th:href="@{/css/style.css}" rel="stylesheet">
+<style>
+.topbar { background:linear-gradient(135deg,#1a237e,#283593); color:#fff; padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+.topbar a { color:#90caf9; text-decoration:none; }
+.main { padding:24px; max-width:1200px; margin:0 auto; }
+.page-title { font-size:20px; color:#1a237e; margin-bottom:20px; }
+.card { background:#fff; border-radius:10px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.btn { padding:6px 16px; border-radius:6px; border:none; cursor:pointer; font-size:13px; }
+.btn-primary { background:#1a237e; color:#fff; }
+.btn-success { background:#2e7d32; color:#fff; }
+.btn-warning { background:#ef6c00; color:#fff; }
+input[type=number]{width:80px;padding:6px;border:1px solid #e0e0e0;border-radius:4px;text-align:center;}
+select{padding:6px;border:1px solid #e0e0e0;border-radius:4px;}
+</style>
+</head>
+<body>
+<div class="topbar"><div style="font-size:18px;font-weight:bold;">📚 成绩录入</div><div><a href="/teacher/dashboard">← 返回</a> | <a href="/logout">退出</a></div></div>
+<div class="main">
+<div class="page-title">✏️ 成绩录入</div>
+
+<div class="card">
+<form method="get" style="display:flex;gap:12px;align-items:center;">
+<label>选择授课：</label>
+<select name="teachingId" onchange="this.form.submit()">
+<option value="">请选择</option>
+<option th:each="t : ${teachings}" th:value="${t.teachingId}" th:text="${t.courseName+' - '+t.className}" th:selected="${teachingId==t.teachingId}"></option>
+</select>
+</form>
+</div>
+
+<div th:if="${selectedTeaching}" class="card" th:with="teach=${selectedTeaching}">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+<h3 th:text="${teach.courseName+' - '+teach.className+' ('+teach.semester+')'}"></h3>
+<div>
+<button class="btn btn-warning" onclick="submitGrades('${teach.courseId}','${teach.semester}')">提交审核</button>
+</div>
+</div>
+<p style="font-size:12px;color:#999;margin-bottom:12px;">平时成绩占比40%，期末成绩占比60%，系统自动计算总成绩和等级</p>
+<table>
+<tr><th>学号</th><th>姓名</th><th>平时(40%)</th><th>期末(60%)</th><th>总成绩</th><th>等级</th><th>缺考/缓考</th><th>备注</th><th>操作</th></tr>
+<tr th:each="s : ${students}">
+<td th:text="${s.studentId}"></td>
+<td th:text="${s.studentName}"></td>
+<form th:action="@{/teacher/grade/save}" method="post" style="display:contents;">
+<input type="hidden" name="studentId" th:value="${s.studentId}">
+<input type="hidden" name="courseId" th:value="${teach.courseId}">
+<input type="hidden" name="semester" th:value="${teach.semester}">
+<td><input type="number" name="regularScore" step="0.1" min="0" max="100" th:value="${gMap!=null && gMap.containsKey(s.studentId) ? gMap.get(s.studentId).regularScore : ''}"></td>
+<td><input type="number" name="finalScore" step="0.1" min="0" max="100" th:value="${gMap!=null && gMap.containsKey(s.studentId) ? gMap.get(s.studentId).finalScore : ''}"></td>
+<td th:text="${gMap!=null && gMap.containsKey(s.studentId) ? gMap.get(s.studentId).totalScore : ''}"></td>
+<td th:text="${gMap!=null && gMap.containsKey(s.studentId) ? gMap.get(s.studentId).gradeLevel : ''}"></td>
+<td><select name="isAbsent"><option value="0">正常</option><option value="1">缺考</option></select></td>
+<td><input name="remark" style="width:100px;padding:4px;border:1px solid #e0e0e0;border-radius:4px;"></td>
+<td><button type="button" class="btn btn-primary" style="padding:4px 10px;font-size:12px;" onclick="save(this)">保存</button></td>
+</form>
+</tr>
+</table>
+</div>
+<div th:if="${!#lists.isEmpty(students)}" th:remove="tag">
+<script>
+var gData = {};
+<th:block th:each="g : ${grades}">
+gData['${g.studentId}'] = {regularScore:${g.regularScore},finalScore:${g.finalScore},totalScore:${g.totalScore},gradeLevel:'${g.gradeLevel}'};
+</th:block>
+function save(btn){
+var form = btn.closest('form');
+var data = new URLSearchParams(new FormData(form));
+fetch('/teacher/grade/save',{method:'POST',body:data}).then(r=>r.json()).then(d=>{if(d.code===200){alert('保存成功');location.reload();}else alert(d.message);});
+}
+function submitGrades(courseId,semester){
+if(!confirm('确认提交所有成绩至管理员审核？提交后不可修改。')) return;
+fetch('/teacher/grade/submit',{method:'POST',body:new URLSearchParams({courseId:courseId,semester:semester})}).then(r=>r.json()).then(d=>{alert(d.message);location.reload();});
+}
+</script>
+</div>
+</div>
+</body></html>

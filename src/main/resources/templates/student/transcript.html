@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><title>成绩单 - 学生端</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body { font-family:'Microsoft YaHei',sans-serif; background:#fff; padding:40px; }
+.header { text-align:center; margin-bottom:30px; border-bottom:2px solid #1a237e; padding-bottom:20px; }
+.header h1 { font-size:22px; color:#1a237e; margin-bottom:4px; }
+.header p { font-size:13px; color:#666; }
+.info { margin-bottom:20px; font-size:14px; line-height:2; }
+.info span { margin-right:30px; }
+table { width:100%; border-collapse:collapse; margin-bottom:20px; }
+th { background:#e8eaf6; color:#1a237e; padding:10px; text-align:left; font-size:13px; }
+td { padding:10px; border-bottom:1px solid #e0e0e0; font-size:13px; }
+.summary { margin-top:20px; text-align:right; font-size:14px; line-height:2; color:#333; }
+.btn-print { position:fixed; top:20px; right:20px; padding:10px 24px; background:#1a237e; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:14px; }
+@media print { .btn-print { display:none; } }
+</style>
+</head>
+<body>
+<button class="btn-print" onclick="window.print()">🖨️ 打印成绩单</button>
+<div class="header">
+<h1>攀枝花学院学生成绩单</h1>
+<p>Panzhihua University Student Transcript</p>
+</div>
+<div class="info" th:if="${student}">
+<span>学号：[[${student.studentId}]]</span>
+<span>姓名：[[${student.studentName}]]</span>
+<span>班级：[[${student.className}]]</span>
+<span>专业：[[${student.major}]]</span>
+</div>
+<table>
+<tr><th>课程名称</th><th>学分</th><th>平时成绩</th><th>期末成绩</th><th>总成绩</th><th>等级</th><th>学期</th></tr>
+<tr th:each="g : ${grades}">
+<td th:text="${g.courseName}"></td><td>4.0</td><td th:text="${g.regularScore}"></td>
+<td th:text="${g.finalScore}"></td><td th:text="${g.totalScore}"></td><td th:text="${g.gradeLevel}"></td><td th:text="${g.semester}"></td>
+</tr>
+</table>
+<div class="summary">
+已修学分：[[${totalCredits}]] &nbsp;&nbsp; 平均绩点：[[${gpa}]] &nbsp;&nbsp; 日期：<script>document.write(new Date().toLocaleDateString('zh-CN'));</script>
+</div>
+<p style="text-align:center;font-size:11px;color:#999;margin-top:20px;">攀枝花学院教务处 制</p>
+</body>
+</html>

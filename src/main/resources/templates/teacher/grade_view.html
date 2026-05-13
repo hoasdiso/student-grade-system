@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><title>成绩查看 - 成绩管理系统</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link th:href="@{/css/style.css}" rel="stylesheet">
+<style>
+.topbar { background:linear-gradient(135deg,#1a237e,#283593); color:#fff; padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+.topbar a { color:#90caf9; text-decoration:none; }
+.main { padding:24px; max-width:1200px; margin:0 auto; }
+.page-title { font-size:20px; color:#1a237e; margin-bottom:20px; }
+.card { background:#fff; border-radius:10px; padding:20px; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.badge { padding:2px 8px; border-radius:10px; font-size:11px; }
+.badge-success { background:#e8f5e9; color:#2e7d32; }
+.badge-warning { background:#fff3e0; color:#ef6c00; }
+</style>
+</head>
+<body>
+<div class="topbar"><div style="font-size:18px;font-weight:bold;">📚 成绩查看</div><div><a href="/teacher/dashboard">← 返回</a> | <a href="/logout">退出</a></div></div>
+<div class="main">
+<div class="page-title">👀 我的授课班级成绩</div>
+<div class="card">
+<table>
+<tr><th>学生</th><th>课程</th><th>学期</th><th>平时</th><th>期末</th><th>总成绩</th><th>等级</th><th>状态</th></tr>
+<tr th:each="g : ${grades}">
+<td th:text="${g.studentName}"></td><td th:text="${g.courseName}"></td><td th:text="${g.semester}"></td>
+<td th:text="${g.regularScore}"></td><td th:text="${g.finalScore}"></td>
+<td th:text="${g.totalScore}"></td><td th:text="${g.gradeLevel}"></td>
+<td><span class="badge" th:classappend="${g.auditStatus=='已通过'?'badge-success':'badge-warning'}" th:text="${g.auditStatus}"></span></td>
+</tr>
+<tr th:if="${#lists.isEmpty(grades)}"><td colspan="8" style="text-align:center;color:#999;">暂无数据</td></tr>
+</table>
+</div>
+</div>
+</body></html>

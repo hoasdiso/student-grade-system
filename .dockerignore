@@ -1,0 +1,8 @@
+target/
+.idea/
+*.iml
+*.log
+app.log
+node_modules/
+.git/
+.mvn/

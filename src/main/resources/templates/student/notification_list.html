@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><title>系统通知 - 学生端</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Microsoft YaHei',sans-serif;background:#f0f2f5;}
+.topbar{background:linear-gradient(135deg,#1a237e,#283593);color:#fff;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;}
+.topbar a{color:#90caf9;text-decoration:none;}
+.main{padding:24px;max-width:800px;margin:0 auto;}
+.page-title{font-size:20px;color:#1a237e;margin-bottom:20px;}
+.card{background:#fff;border-radius:10px;padding:20px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+.card.unread{border-left:3px solid #1a237e;}
+.time{font-size:12px;color:#999;margin-top:8px;}
+.empty{text-align:center;color:#999;padding:40px;font-size:14px;}
+</style>
+</head>
+<body>
+<div class="topbar"><div style="font-size:18px;font-weight:bold;">📚 系统通知</div><div><a href="/student/dashboard">← 返回</a> | <a href="/logout">退出</a></div></div>
+<div class="main">
+<div class="page-title">🔔 我的通知</div>
+<div th:each="n : ${notifications}" class="card" th:classappend="${n.isRead==0?'unread':''}">
+<div style="font-weight:bold;font-size:14px;display:flex;justify-content:space-between;">
+<span th:text="${n.title}"></span>
+<span style="font-size:11px;font-weight:normal;color:#999;" th:text="${n.notificationType}"></span>
+</div>
+<div style="font-size:13px;color:#555;margin-top:8px;" th:text="${n.content}"></div>
+<div class="time" th:text="${n.createTime}"></div>
+</div>
+<div th:if="${#lists.isEmpty(notifications)}" class="empty">暂无通知消息</div>
+</div>
+</body></html>

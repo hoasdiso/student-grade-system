@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>攀枝花学院学生成绩管理系统 - 登录</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a237e 0%, #0d47a1 50%, #01579b 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-container {
+            background: #fff;
+            border-radius: 16px;
+            padding: 40px;
+            width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .login-header { text-align: center; margin-bottom: 32px; }
+        .login-header h1 { font-size: 22px; color: #1a237e; margin-bottom: 8px; }
+        .login-header p { font-size: 14px; color: #666; }
+        .login-header .badge { display: inline-block; background: #e8eaf6; color: #283593; padding: 2px 12px; border-radius: 12px; font-size: 12px; margin-top: 8px; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 14px; color: #333; margin-bottom: 6px; font-weight: bold; }
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+        .form-group input:focus { border-color: #1a237e; }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #1a237e, #283593);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        .btn-login:hover { opacity: 0.9; }
+
+        .error-msg {
+            background: #ffebee;
+            color: #c62828;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .logout-msg {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .footer { text-align: center; margin-top: 24px; font-size: 12px; color: #999; }
+        .test-accounts { margin-top: 20px; padding: 12px; background: #f5f5f5; border-radius: 8px; font-size: 12px; color: #666; }
+        .test-accounts table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+        .test-accounts td, .test-accounts th { padding: 4px 8px; border-bottom: 1px solid #e0e0e0; text-align: left; font-size: 11px; }
+        .test-accounts th { color: #333; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>📚 学生成绩管理系统</h1>
+            <p>攀枝花学院</p>
+            <div class="badge">请使用工号/学号登录</div>
+        </div>
+
+        <div th:if="${param.error}" class="error-msg" style="display:block;">
+            账号或密码错误，请重试
+        </div>
+        <div th:if="${param.logout}" class="logout-msg" style="display:block;">
+            您已成功退出系统
+        </div>
+
+        <form method="post" th:action="@{/login}">
+            <div class="form-group">
+                <label for="username">登录账号</label>
+                <input type="text" id="username" name="username" placeholder="请输入工号或学号" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">登录密码</label>
+                <input type="password" id="password" name="password" placeholder="请输入密码" required>
+            </div>
+            <button type="submit" class="btn-login">登 录</button>
+        </form>
+
+        <div class="test-accounts">
+            <div style="font-weight:bold;margin-bottom:4px;">测试账号（默认密码：123456）</div>
+            <table>
+                <tr><th>角色</th><th>账号</th><th>密码</th></tr>
+                <tr><td>管理员</td><td>admin</td><td>123456</td></tr>
+                <tr><td>教师</td><td>T001</td><td>123456</td></tr>
+                <tr><td>学生</td><td>S001</td><td>123456</td></tr>
+            </table>
+        </div>
+
+        <div class="footer">© 2024-2025 攀枝花学院 · 教务管理系统</div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><title>班级管理 - 成绩管理系统</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link th:href="@{/css/style.css}" rel="stylesheet">
+<style>
+.topbar { background:linear-gradient(135deg,#1a237e,#283593); color:#fff; padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+.topbar a { color:#90caf9; text-decoration:none; }
+.main { padding:24px; max-width:1000px; margin:0 auto; }
+.page-title { font-size:20px; color:#1a237e; margin-bottom:20px; }
+.card { background:#fff; border-radius:10px; padding:20px; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.btn { padding:6px 16px; border-radius:6px; border:none; cursor:pointer; font-size:13px; }
+.btn-primary { background:#1a237e; color:#fff; }
+.modal-overlay { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:1000; }
+.modal { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:#fff; border-radius:12px; padding:24px; width:400px; z-index:1001; }
+.modal input,.modal select { width:100%; padding:8px 12px; border:1px solid #e0e0e0; border-radius:6px; margin-bottom:12px; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="topbar"><div style="font-size:18px;font-weight:bold;">📚 班级管理</div><div><a href="/admin/dashboard">← 返回</a> | <a href="/logout">退出</a></div></div>
+<div class="main">
+<div class="page-title">🏫 班级管理</div>
+<div class="card">
+<div style="display:flex;justify-content:space-between;margin-bottom:12px;"><h3>班级列表</h3><button class="btn btn-primary" onclick="openModal()">+ 添加班级</button></div>
+<table>
+<tr><th>班级名称</th><th>专业</th><th>年级</th><th>班主任</th><th>学生数</th><th>操作</th></tr>
+<tr th:each="c : ${classes}">
+<td th:text="${c.className}"></td><td th:text="${c.major}"></td><td th:text="${c.grade}"></td>
+<td th:text="${c.teacherName}"></td><td th:text="${c.studentCount}"></td>
+<td><button class="btn btn-primary" style="padding:4px 10px;font-size:12px;" onclick="edit('${c.classId}','${c.className}','${c.major}','${c.grade}','${c.teacherId}')">编辑</button></td>
+</tr>
+</table>
+</div></div>
+
+<div class="modal-overlay" id="modal">
+<div class="modal"><h3 id="modalTitle">添加班级</h3>
+<form id="classForm">
+<input type="hidden" name="classId" id="clsid">
+<input name="className" id="clsname" placeholder="班级名称" required>
+<input name="major" id="clsmajor" placeholder="专业">
+<input name="grade" id="clsgrade" placeholder="年级">
+<select name="teacherId" id="clsteacher">
+<option value="">请选择班主任</option>
+<option th:each="t : ${teachers}" th:value="${t.teacherId}" th:text="${t.teacherName}"></option>
+</select>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+<button type="button" class="btn" style="background:#e0e0e0;" onclick="closeModal()">取消</button>
+<button type="submit" class="btn btn-primary">保存</button></div>
+</form></div></div>
+
+<script>
+function openModal(){document.getElementById('modal').style.display='flex';}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function edit(id,name,major,grade,tid){
+document.getElementById('modalTitle').textContent='编辑班级';
+document.getElementById('clsid').value=id;
+document.getElementById('clsname').value=name;
+document.getElementById('clsmajor').value=major;
+document.getElementById('clsgrade').value=grade;
+document.getElementById('clsteacher').value=tid;
+openModal();}
+document.getElementById('classForm').onsubmit=function(e){e.preventDefault();fetch('/admin/class/save',{method:'POST',body:new URLSearchParams(new FormData(this))}).then(r=>r.json()).then(d=>{alert(d.message);if(d.code===200)location.reload();});};
+window.onclick=function(e){if(e.target.className==='modal-overlay')e.target.style.display='none';};
+</script>
+</body></html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>用户管理 - 成绩管理系统</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <style>
+        .topbar { background:linear-gradient(135deg,#1a237e,#283593); color:#fff; padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+        .topbar a { color:#90caf9; text-decoration:none; }
+        .main { padding:24px; max-width:1400px; margin:0 auto; }
+        .page-title { font-size:20px; color:#1a237e; margin-bottom:20px; }
+        .section { background:#fff; border-radius:10px; padding:20px; margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+        table { width:100%; border-collapse:collapse; }
+        th { background:#e8eaf6; color:#1a237e; padding:10px 16px; text-align:left; font-size:13px; }
+        td { padding:10px 16px; border-bottom:1px solid #e0e0e0; font-size:13px; }
+        .btn { display:inline-block; padding:6px 16px; border-radius:6px; border:none; cursor:pointer; font-size:13px; }
+        .btn-primary { background:#1a237e; color:#fff; }
+        .btn-sm { padding:4px 10px; font-size:12px; }
+        .badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; }
+        .badge-success { background:#e8f5e9; color:#2e7d32; }
+        .badge-danger { background:#ffebee; color:#c62828; }
+        .modal-overlay { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:1000; }
+        .modal { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:#fff; border-radius:12px; padding:24px; width:500px; max-width:90vw; z-index:1001; }
+        .modal h3 { margin-bottom:16px; }
+        .modal input,.modal select { width:100%; padding:8px 12px; border:1px solid #e0e0e0; border-radius:6px; margin-bottom:12px; font-size:13px; }
+        .nav-bar { display:flex; gap:8px; margin-bottom:16px; }
+        .nav-bar a { padding:8px 16px; background:#f5f5f5; border-radius:6px; text-decoration:none; color:#333; font-size:13px; cursor:pointer; }
+        .nav-bar a.active { background:#1a237e; color:#fff; }
+    </style>
+</head>
+<body>
+<div class="topbar">
+    <div style="font-size:18px;font-weight:bold;">📚 用户管理</div>
+    <div><a href="/admin/dashboard">← 返回控制台</a> | <a href="/logout">退出</a></div>
+</div>
+<div class="main">
+    <div class="page-title">👥 用户管理</div>
+    <div class="nav-bar">
+        <a class="active" onclick="showTab('teacher')">教师管理</a>
+        <a onclick="showTab('student')">学生管理</a>
+    </div>
+
+    <!-- 教师管理 -->
+    <div id="tab-teacher" class="section">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h3>教师列表</h3>
+            <button class="btn btn-primary" onclick="openTeacherModal()">+ 添加教师</button>
+        </div>
+        <table>
+            <tr><th>教师编号</th><th>姓名</th><th>性别</th><th>职称</th><th>院系</th><th>电话</th><th>状态</th><th>操作</th></tr>
+            <tr th:each="t : ${teachers}">
+                <td th:text="${t.teacherId}"></td>
+                <td th:text="${t.teacherName}"></td>
+                <td th:text="${t.gender}"></td>
+                <td th:text="${t.title}"></td>
+                <td th:text="${t.department}"></td>
+                <td th:text="${t.phone}"></td>
+                <td><span class="badge badge-success" th:text="${t.status}"></span></td>
+                <td>
+                    <button class="btn btn-primary btn-sm" onclick="openTeacherModal('${t.teacherId}','${t.teacherName}','${t.gender}','${t.title}','${t.department}','${t.phone}','${t.email}')">编辑</button>
+                    <button class="btn btn-sm" style="background:#ef6c00;color:#fff;" onclick="resetPwd('${t.teacherId}','TEACHER')">重置密码</button>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- 学生管理 -->
+    <div id="tab-student" class="section" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h3>学生列表</h3>
+            <button class="btn btn-primary" onclick="openStudentModal()">+ 添加学生</button>
+        </div>
+        <table>
+            <tr><th>学号</th><th>姓名</th><th>性别</th><th>班级</th><th>专业</th><th>年级</th><th>电话</th><th>状态</th><th>操作</th></tr>
+            <tr th:each="s : ${students}">
+                <td th:text="${s.studentId}"></td>
+                <td th:text="${s.studentName}"></td>
+                <td th:text="${s.gender}"></td>
+                <td th:text="${s.className}"></td>
+                <td th:text="${s.major}"></td>
+                <td th:text="${s.grade}"></td>
+                <td th:text="${s.phone}"></td>
+                <td><span class="badge badge-success" th:text="${s.status}"></span></td>
+                <td>
+                    <button class="btn btn-primary btn-sm" onclick="openStudentModal('${s.studentId}','${s.studentName}','${s.gender}','${s.className}','${s.major}','${s.grade}','${s.phone}')">编辑</button>
+                    <button class="btn btn-sm" style="background:#ef6c00;color:#fff;" onclick="resetPwd('${s.studentId}','STUDENT')">重置密码</button>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<!-- 教师弹窗 -->
+<div class="modal-overlay" id="teacherModalOverlay">
+    <div class="modal">
+        <h3 id="teacherModalTitle">添加教师</h3>
+        <form id="teacherForm">
+            <input type="hidden" name="teacherId" id="tId">
+            <input name="teacherName" id="tName" placeholder="教师姓名" required>
+            <select name="gender" id="tGender"><option value="男">男</option><option value="女">女</option></select>
+            <input name="title" id="tTitle" placeholder="职称">
+            <input name="department" id="tDept" placeholder="院系">
+            <input name="phone" id="tPhone" placeholder="电话">
+            <input name="email" id="tEmail" placeholder="邮箱">
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+                <button type="button" class="btn" style="background:#e0e0e0;" onclick="closeModal('teacher')">取消</button>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 学生弹窗 -->
+<div class="modal-overlay" id="studentModalOverlay">
+    <div class="modal">
+        <h3 id="studentModalTitle">添加学生</h3>
+        <form id="studentForm">
+            <input type="hidden" name="studentId" id="sId">
+            <input name="studentName" id="sName" placeholder="学生姓名" required>
+            <select name="gender" id="sGender"><option value="男">男</option><option value="女">女</option></select>
+            <input name="className" id="sClass" placeholder="班级">
+            <input name="major" id="sMajor" placeholder="专业">
+            <input name="grade" id="sGrade" placeholder="年级">
+            <input name="phone" id="sPhone" placeholder="电话">
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+                <button type="button" class="btn" style="background:#e0e0e0;" onclick="closeModal('student')">取消</button>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function showTab(name) {
+    document.querySelectorAll('[id^=tab-]').forEach(d => d.style.display = 'none');
+    document.getElementById('tab-' + name).style.display = 'block';
+    document.querySelectorAll('.nav-bar a').forEach(a => a.classList.remove('active'));
+    event.target.classList.add('active');
+}
+
+function openTeacherModal(id, name, gender, title, dept, phone, email) {
+    document.getElementById('teacherModalOverlay').style.display = 'flex';
+    document.getElementById('teacherModalTitle').textContent = id ? '编辑教师' : '添加教师';
+    document.getElementById('tId').value = id || '';
+    document.getElementById('tName').value = name || '';
+    document.getElementById('tGender').value = gender || '男';
+    document.getElementById('tTitle').value = title || '';
+    document.getElementById('tDept').value = dept || '';
+    document.getElementById('tPhone').value = phone || '';
+    document.getElementById('tEmail').value = email || '';
+}
+
+function openStudentModal(id, name, gender, className, major, grade, phone) {
+    document.getElementById('studentModalOverlay').style.display = 'flex';
+    document.getElementById('studentModalTitle').textContent = id ? '编辑学生' : '添加学生';
+    document.getElementById('sId').value = id || '';
+    document.getElementById('sName').value = name || '';
+    document.getElementById('sGender').value = gender || '男';
+    document.getElementById('sClass').value = className || '';
+    document.getElementById('sMajor').value = major || '';
+    document.getElementById('sGrade').value = grade || '';
+    document.getElementById('sPhone').value = phone || '';
+}
+
+function closeModal(type) {
+    document.getElementById(type + 'ModalOverlay').style.display = 'none';
+}
+
+document.getElementById('teacherForm').onsubmit = function(e) {
+    e.preventDefault();
+    var data = new FormData(this);
+    var url = data.get('teacherId') ? '/admin/teacher/edit' : '/admin/teacher/add';
+    fetch(url, { method: 'POST', body: new URLSearchParams(data) })
+        .then(r => r.json()).then(d => { if(d.code===200) { alert(d.message); location.reload(); } else alert(d.message); });
+};
+
+document.getElementById('studentForm').onsubmit = function(e) {
+    e.preventDefault();
+    var data = new FormData(this);
+    var url = data.get('studentId') ? '/admin/student/edit' : '/admin/student/add';
+    fetch(url, { method: 'POST', body: new URLSearchParams(data) })
+        .then(r => r.json()).then(d => { if(d.code===200) { alert(d.message); location.reload(); } else alert(d.message); });
+};
+
+function resetPwd(userId, role) {
+    if (!confirm('确认重置该用户密码为 123456？')) return;
+    var data = new URLSearchParams();
+    data.append('userId', userId); data.append('role', role);
+    fetch('/admin/user/reset-password', { method: 'POST', body: data })
+        .then(r => r.json()).then(d => alert(d.message));
+}
+
+window.onclick = function(e) {
+    if (e.target.className === 'modal-overlay') e.target.style.display = 'none';
+};
+</script>
+</body>
+</html>

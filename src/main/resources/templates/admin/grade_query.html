@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><title>成绩查询 - 成绩管理系统</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link th:href="@{/css/style.css}" rel="stylesheet">
+<style>
+.topbar { background:linear-gradient(135deg,#1a237e,#283593); color:#fff; padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+.topbar a { color:#90caf9; text-decoration:none; }
+.main { padding:24px; max-width:1200px; margin:0 auto; }
+.page-title { font-size:20px; color:#1a237e; margin-bottom:20px; }
+.card { background:#fff; border-radius:10px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.btn { padding:6px 16px; border-radius:6px; border:none; cursor:pointer; font-size:13px; }
+.btn-primary { background:#1a237e; color:#fff; }
+.filters { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.filters select,.filters input { padding:8px; border:1px solid #e0e0e0; border-radius:6px; font-size:13px; }
+.badge { padding:2px 8px; border-radius:10px; font-size:11px; }
+.badge-success { background:#e8f5e9; color:#2e7d32; }
+.badge-warning { background:#fff3e0; color:#ef6c00; }
+.badge-danger { background:#ffebee; color:#c62828; }
+</style>
+</head>
+<body>
+<div class="topbar"><div style="font-size:18px;font-weight:bold;">📚 成绩查询</div><div><a href="/admin/dashboard">← 返回</a> | <a href="/logout">退出</a></div></div>
+<div class="main">
+<div class="page-title">🔍 成绩查询</div>
+<div class="card">
+<form class="filters" method="get">
+<select name="semester"><option value="">全部学期</option><option value="2024-2025-1" th:selected="${semester=='2024-2025-1'}">2024-2025-1</option></select>
+<select name="courseId">
+<option value="">全部课程</option>
+<option th:each="c : ${courses}" th:value="${c.courseId}" th:text="${c.courseName}" th:selected="${courseId==c.courseId}"></option>
+</select>
+<button type="submit" class="btn btn-primary">查询</button>
+</form>
+</div>
+<div class="card">
+<table>
+<tr><th>学生</th><th>班级</th><th>课程</th><th>学期</th><th>平时</th><th>期末</th><th>总成绩</th><th>等级</th><th>状态</th></tr>
+<tr th:each="g : ${grades}">
+<td th:text="${g.studentName}"></td><td th:text="${g.className}"></td><td th:text="${g.courseName}"></td>
+<td th:text="${g.semester}"></td><td th:text="${g.regularScore}"></td><td th:text="${g.finalScore}"></td>
+<td th:text="${g.totalScore}"></td><td th:text="${g.gradeLevel}"></td>
+<td><span class="badge" th:classappend="${g.auditStatus=='已通过'}?'badge-success':${g.auditStatus=='待审核'?'badge-warning':'badge-danger'}" th:text="${g.auditStatus}"></span></td>
+</tr>
+<tr th:if="${#lists.isEmpty(grades)}"><td colspan="9" style="text-align:center;color:#999;">暂无数据</td></tr>
+</table>
+</div>
+</div>
+</body></html>
